@@ -57,6 +57,7 @@
         /* Interactive Grid Style */
         .interactive-table {
             width: 100%;
+            min-width: 520px;
             border-collapse: collapse;
             margin-top: 15px;
             font-size: 13px;
@@ -168,9 +169,41 @@
         .supervisor-name { text-align: center; font-weight: bold; margin-top: 15px; border-bottom: 1px solid black; width: 80%; margin-left: auto; margin-right: auto; text-transform: uppercase; }
         
         @media print {
+            @page {
+                size: landscape;
+                margin: 0.3in;
+            }
             .no-print { display: none; }
             body { background: white; margin: 0; }
-            .output-container { gap: 20px; }
+            .output-container {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                justify-content: center;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            .dtr-card {
+                width: 3.4in;
+                flex-shrink: 0;
+            }
+        }
+
+        /* Mobile screen tweaks (not print) */
+        @media (max-width: 640px) {
+            body { margin: 10px; }
+            .no-print { padding: 15px; }
+            .action-bar {
+                flex-wrap: wrap;
+            }
+            .action-bar button,
+            .action-bar .raw-toggle {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+            .interactive-table { font-size: 11px; }
+            .interactive-table th,
+            .interactive-table td { padding: 2px; }
         }
     </style>
 </head>
@@ -200,7 +233,7 @@
         </div>
 
         <!-- Interactive Spreadsheet Data Entries -->
-        <div style="max-height: 300px; overflow-y: auto; border: 1px solid #dadce0; border-radius: 8px;">
+        <div style="max-height: 300px; overflow-y: auto; overflow-x: auto; border: 1px solid #dadce0; border-radius: 8px;">
             <table class="interactive-table">
                 <thead>
                     <tr>
