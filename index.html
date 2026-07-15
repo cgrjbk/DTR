@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Enhanced CS Form 48 - Centered Remarks</title>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -258,7 +260,7 @@
         <div class="action-bar">
             <button class="btn-primary" onclick="generateDTR()">Update & Duplicate Preview</button>
             <button class="btn-success" onclick="window.print()">Print Dual Copies</button>
-            <button class="btn-save" id="saveBtn" onclick="saveData()">Save</button>
+            <button class="btn-save" id="saveBtn" onclick="saveAsDocx()">Save as Word (.docx)</button>
             <div class="raw-toggle" onclick="toggleRawSection()">Or use raw text bulk parser</div>
         </div>
         <div id="saveStatus" style="font-size: 12px; color: #5f6368; margin-top: 6px;"></div>
@@ -333,40 +335,74 @@
             sec.style.display = (sec.style.display === 'block') ? 'none' : 'block';
         }
 
-        function getSavedData() {
-            try {
-                const raw = localStorage.getItem('dtrFormData');
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function saveData() {
-            const data = {
-                empName: document.getElementById('empName').value,
-                dtrMonth: document.getElementById('dtrMonth').value,
-                supervisorName: document.getElementById('supervisorName').value,
-                supervisorTitle: document.getElementById('supervisorTitle').value,
-                rows: {}
-            };
-            for (let d = 1; d <= 31; d++) {
-                data.rows[d] = [1, 2, 3, 4, 5, 6].map(i => document.getElementById(`p-${d}-${i}`).value);
-            }
+        function saveAsDocx() {
             const status = document.getElementById('saveStatus');
             const btn = document.getElementById('saveBtn');
+
+            if (typeof htmlDocx === 'undefined' || typeof saveAs === 'undefined') {
+                status.textContent = 'Could not load the Word export library. Check your internet connection and try again.';
+                return;
+            }
+
+            // Rebuild the two DTR cards fresh so the file always matches what's on screen
+            generateDTR();
+            const cardsHtml = document.getElementById('printContainer').innerHTML;
+
+            const fullHtml = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                    <style>
+                        @page { size: 8.5in 11in; margin: 0.3in; }
+                        body { font-family: Calibri, Arial, sans-serif; }
+                        table.layout-table { width: 100%; border-collapse: collapse; }
+                        table.layout-table td { vertical-align: top; padding: 0 0.1in; border: none; }
+                        .dtr-card { width: 3.4in; padding: 0.15in; border: 1px solid #000; font-size: 11px; line-height: 1.2; }
+                        .header { text-align: center; font-style: italic; font-size: 10px; }
+                        .title { text-align: center; font-weight: bold; font-size: 14px; margin: 5px 0; }
+                        .name-field { text-align: center; font-weight: bold; font-size: 13px; border-bottom: 1px solid black; margin-top: 12px; text-transform: uppercase; }
+                        .label-under { text-align: center; font-size: 9px; margin-bottom: 10px; }
+                        .dtr-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 10px; margin-top: 5px; }
+                        .dtr-table th, .dtr-table td { border: 1px solid black; padding: 2px 1px; }
+                        .text-center-span { text-align: center; font-weight: bold; font-size: 9px; }
+                        .certify-text { font-style: italic; font-size: 9px; text-align: justify; margin-top: 10px; line-height: 1.1; }
+                        .sig-space { margin-top: 20px; border-bottom: 1px solid black; width: 80%; margin-left: auto; margin-right: auto; }
+                        .sig-label { text-align: center; font-size: 9px; margin-bottom: 15px; }
+                        .supervisor-name { text-align: center; font-weight: bold; margin-top: 15px; border-bottom: 1px solid black; width: 80%; margin-left: auto; margin-right: auto; text-transform: uppercase; }
+                    </style>
+                </head>
+                <body>
+                    <table class="layout-table">
+                        <tr>
+                            <td style="width:50%;">${document.querySelectorAll('.dtr-card')[0].outerHTML}</td>
+                            <td style="width:50%;">${document.querySelectorAll('.dtr-card')[1].outerHTML}</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `;
+
             try {
-                localStorage.setItem('dtrFormData', JSON.stringify(data));
+                const converted = htmlDocx.asBlob(fullHtml, {
+                    orientation: 'portrait',
+                    margins: { top: 432, right: 432, bottom: 432, left: 432 }
+                });
+                const name = (document.getElementById('empName').value || 'DTR').trim().replace(/\s+/g, '_');
+                const month = (document.getElementById('dtrMonth').value || '').trim().replace(/\s+/g, '_');
+                const filename = `DTR_${name}_${month}.docx`;
+                saveAs(converted, filename);
+
                 const original = btn.textContent;
-                btn.textContent = '✓ Saved';
+                btn.textContent = '✓ Downloaded';
                 btn.disabled = true;
-                status.textContent = 'Saved on this device. It will reload automatically next time you open this file here.';
+                status.textContent = 'Word file downloaded. Open it in Microsoft Word to review or edit before printing.';
                 setTimeout(() => {
                     btn.textContent = original;
                     btn.disabled = false;
                 }, 1500);
             } catch (e) {
-                status.textContent = 'Could not save on this device: ' + e.message;
+                status.textContent = 'Could not create the Word file: ' + e.message;
             }
         }
 
@@ -456,17 +492,7 @@
         }
 
         window.onload = function() {
-            const saved = getSavedData();
-            if (saved) {
-                document.getElementById('empName').value = saved.empName || '';
-                document.getElementById('dtrMonth').value = saved.dtrMonth || '';
-                document.getElementById('supervisorName').value = saved.supervisorName || '';
-                document.getElementById('supervisorTitle').value = saved.supervisorTitle || '';
-                buildInteractiveGrid(saved.rows);
-                document.getElementById('saveStatus').textContent = 'Loaded your previously saved data.';
-            } else {
-                buildInteractiveGrid();
-            }
+            buildInteractiveGrid();
             generateDTR();
         };
     </script>
