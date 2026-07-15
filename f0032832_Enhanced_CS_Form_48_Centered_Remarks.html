@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced CS Form 48 - Centered Remarks</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .no-print {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 950px;
+            margin: 0 auto 30px auto;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1a73e8;
+            font-size: 24px;
+        }
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .field-box {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+        .field-box label {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #5f6368;
+        }
+        .field-box input {
+            padding: 10px;
+            border: 1px solid #dadce0;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .field-box input:focus {
+            border-color: #1a73e8;
+        }
+        
+        /* Interactive Grid Style */
+        .interactive-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .interactive-table th {
+            background-color: #f8f9fa;
+            color: #3c4043;
+            font-weight: 600;
+            padding: 10px;
+            border: 1px solid #dadce0;
+        }
+        .interactive-table td {
+            border: 1px solid #dadce0;
+            padding: 4px;
+        }
+        .interactive-table input {
+            width: 100%;
+            box-sizing: border-box;
+            border: none;
+            padding: 6px;
+            background: transparent;
+            text-align: center;
+            font-size: 13px;
+        }
+        .interactive-table input:focus {
+            background-color: #e8f0fe;
+            outline: none;
+        }
+        
+        .action-bar {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            border: none;
+            transition: background 0.2s;
+        }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .btn-success { background-color: #34a853; color: white; }
+        .btn-success:hover { background-color: #24753a; }
+        
+        .raw-toggle {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1a73e8;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        #rawSection {
+            display: none;
+            margin-top: 15px;
+            border-top: 1px dashed #dadce0;
+            padding-top: 15px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            font-family: monospace;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #dadce0;
+            border-radius: 6px;
+        }
+
+        /* Output Container Setup */
+        .output-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .dtr-card {
+            width: 3.5in;
+            background: white;
+            padding: 0.2in;
+            border: 1px solid #000;
+            font-size: 11px;
+            line-height: 1.2;
+            box-sizing: border-box;
+        }
+        .header { text-align: center; font-style: italic; font-size: 10px; }
+        .title { text-align: center; font-weight: bold; font-size: 14px; margin: 5px 0; }
+        .name-field { text-align: center; font-weight: bold; font-size: 13px; border-bottom: 1px solid black; margin-top: 12px; text-transform: uppercase; }
+        .label-under { text-align: center; font-size: 9px; margin-bottom: 10px; }
+        .meta-row { display: flex; justify-content: space-between; font-size: 10px; }
+        
+        .dtr-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 10px; margin-top: 5px; }
+        .dtr-table th, .dtr-table td { border: 1px solid black; padding: 2px 1px; height: 14px; }
+        
+        /* Centered style for remarks across columns */
+        .text-center-span {
+            text-align: center !important;
+            font-weight: bold;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+        }
+        
+        .certify-text { font-style: italic; font-size: 9px; text-align: justify; margin-top: 10px; line-height: 1.1; }
+        .sig-space { margin-top: 20px; border-bottom: 1px solid black; width: 80%; margin-left: auto; margin-right: auto; }
+        .sig-label { text-align: center; font-size: 9px; margin-bottom: 15px; }
+        .supervisor-name { text-align: center; font-weight: bold; margin-top: 15px; border-bottom: 1px solid black; width: 80%; margin-left: auto; margin-right: auto; text-transform: uppercase; }
+        
+        @media print {
+            .no-print { display: none; }
+            body { background: white; margin: 0; }
+            .output-container { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <h2>CSC Form 48 - Dynamic DTR Generator</h2>
+        
+        <!-- Metadata Header Configuration -->
+        <div class="input-group">
+            <div class="field-box">
+                <label>Employee Name</label>
+                <input type="text" id="empName" value="RONEL S. EUCOGCO">
+            </div>
+            <div class="field-box">
+                <label>Month & Year</label>
+                <input type="text" id="dtrMonth" value="JUNE 2026">
+            </div>
+            <div class="field-box">
+                <label>Supervisor / Head</label>
+                <input type="text" id="supervisorName" value="MARICEL C. AMORGANDA">
+            </div>
+            <div class="field-box">
+                <label>Designation</label>
+                <input type="text" id="supervisorTitle" value="PSWDO">
+            </div>
+        </div>
+
+        <!-- Interactive Spreadsheet Data Entries -->
+        <div style="max-height: 300px; overflow-y: auto; border: 1px solid #dadce0; border-radius: 8px;">
+            <table class="interactive-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">Day</th>
+                        <th>AM Arrival</th>
+                        <th>AM Departure</th>
+                        <th>PM Arrival</th>
+                        <th>PM Departure</th>
+                        <th style="width: 10%;">Undertime (Hrs)</th>
+                        <th style="width: 10%;">Undertime (Min)</th>
+                    </tr>
+                </thead>
+                <tbody id="interactiveBody">
+                    <!-- Javascript injects 31 interactive rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn-primary" onclick="generateDTR()">Update & Duplicate Preview</button>
+            <button class="btn-success" onclick="window.print()">Print Dual Copies</button>
+            <div class="raw-toggle" onclick="toggleRawSection()">Or use raw text bulk parser</div>
+        </div>
+
+        <!-- Hidden Raw Section Back-up -->
+        <div id="rawSection">
+            <p style="font-size: 13px; margin: 0 0 8px 0; color:#5f6368;">Paste raw tabular text below to overwrite the data table above:</p>
+            <textarea id="rawInput" placeholder="Paste tab-separated raw DTR lines here..."></textarea>
+            <button style="font-size:12px; padding: 6px 12px; margin-top:5px;" onclick="parseRawInput()">Parse Bulk Text</button>
+        </div>
+    </div>
+
+    <!-- Generated Multiplied Outputs -->
+    <div class="output-container" id="printContainer"></div>
+
+    <script>
+        const sampleLogs = {
+            1: ["ABSENT", "", "", "", "", ""],
+            2: ["06:44", "12:02", "12:25", "18:05", "", ""],
+            3: ["06:31", "12:01", "12:22", "18:17", "", ""],
+            4: ["06:32", "12:02", "12:23", "18:07", "", ""],
+            5: ["DAY OFF", "", "", "", "", ""],
+            6: ["SATURDAY", "", "", "", "", ""],
+            7: ["SUNDAY", "", "", "", "", ""],
+            8: ["07:30", "12:02", "12:33", "17:05", "", ""],
+            9: ["07:05", "12:02", "12:32", "17:45", "", ""],
+            10: ["07:00", "12:00", "12:20", "17:15", "", ""],
+            11: ["07:00", "12:00", "12:20", "17:15", "", ""],
+            12: ["Independence Day", "", "", "", "", ""],
+            13: ["SATURDAY", "", "", "", "", ""],
+            14: ["SUNDAY", "", "", "", "", ""],
+            15: ["ABSENT", "", "", "", "", ""],
+            16: ["PD 1083", "", "", "", "", ""],
+            17: ["06:44", "12:00", "12:25", "17:10", "", ""],
+            18: ["07:58", "12:03", "12:33", "17:09", "", ""],
+            19: ["07:15", "12:04", "12:44", "17:26", "", ""],
+            20: ["SATURDAY", "", "", "", "", ""],
+            21: ["SUNDAY", "", "", "", "", ""],
+            22: ["OB QC", "", "", "", "", ""],
+            23: ["OB QC", "", "", "", "", ""],
+            24: ["OB QC", "", "", "", "", ""],
+            25: ["OB QC", "", "", "", "", ""],
+            26: ["OB QC", "", "", "", "", ""],
+            27: ["OB QC", "", "", "", "", ""],
+            28: ["SUNDAY", "", "", "", "", ""],
+            29: ["07:21", "12:02", "12:22", "18:01", "", ""],
+            30: ["07:18", "12:03", "12:24", "18:19", "", ""]
+        };
+
+        function buildInteractiveGrid() {
+            const tbody = document.getElementById('interactiveBody');
+            tbody.innerHTML = "";
+            for (let d = 1; d <= 31; d++) {
+                const vals = sampleLogs[d] || ["", "", "", "", "", ""];
+                tbody.innerHTML += `
+                    <tr id="row-${d}">
+                        <td style="text-align:center; font-weight:bold; background:#f8f9fa;">${d}</td>
+                        <td><input type="text" id="p-${d}-1" value="${vals[0]}"></td>
+                        <td><input type="text" id="p-${d}-2" value="${vals[1]}"></td>
+                        <td><input type="text" id="p-${d}-3" value="${vals[2]}"></td>
+                        <td><input type="text" id="p-${d}-4" value="${vals[3]}"></td>
+                        <td><input type="text" id="p-${d}-5" value="${vals[4]}"></td>
+                        <td><input type="text" id="p-${d}-6" value="${vals[5]}"></td>
+                    </tr>
+                `;
+            }
+        }
+
+        function toggleRawSection() {
+            const sec = document.getElementById('rawSection');
+            sec.style.display = (sec.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function parseRawInput() {
+            const rawText = document.getElementById('rawInput').value;
+            if(!rawText.trim()) return;
+            const lines = rawText.split('\n');
+            lines.forEach(line => {
+                let tokens = line.split('\t').map(t => t.trim());
+                if(tokens.length <= 1) tokens = line.trim().split(/\s{2,}/);
+                let dayNum = parseInt(tokens[0]);
+                if (!isNaN(dayNum) && dayNum >= 1 && dayNum <= 31) {
+                    document.getElementById(`p-${dayNum}-1`).value = tokens[1] || "";
+                    document.getElementById(`p-${dayNum}-2`).value = tokens[2] || "";
+                    document.getElementById(`p-${dayNum}-3`).value = tokens[3] || "";
+                    document.getElementById(`p-${dayNum}-4`).value = tokens[4] || "";
+                    document.getElementById(`p-${dayNum}-5`).value = tokens[5] || "";
+                    document.getElementById(`p-${dayNum}-6`).value = tokens[6] || "";
+                }
+            });
+            generateDTR();
+        }
+
+        function generateDTR() {
+            const name = document.getElementById('empName').value;
+            const month = document.getElementById('dtrMonth').value;
+            const supervisor = document.getElementById('supervisorName').value;
+            const title = document.getElementById('supervisorTitle').value;
+
+            let rowsHtml = "";
+            for (let d = 1; d <= 31; d++) {
+                let amIn = document.getElementById(`p-${d}-1`).value.trim();
+                let amOut = document.getElementById(`p-${d}-2`).value.trim();
+                let pmIn = document.getElementById(`p-${d}-3`).value.trim();
+                let pmOut = document.getElementById(`p-${d}-4`).value.trim();
+                let hUnd = document.getElementById(`p-${d}-5`).value.trim();
+                let mUnd = document.getElementById(`p-${d}-6`).value.trim();
+
+                // Check if AM Arrival input is a text remark rather than a timestamp line
+                if (amIn && isNaN(parseInt(amIn.replace(':', '')))) {
+                    rowsHtml += `
+                        <tr>
+                            <td>${d}</td>
+                            <td colspan="6" class="text-center-span">${amIn}</td>
+                        </tr>`;
+                } else {
+                    rowsHtml += `
+                        <tr>
+                            <td>${d}</td>
+                            <td>${amIn}</td>
+                            <td>${amOut}</td>
+                            <td>${pmIn}</td>
+                            <td>${pmOut}</td>
+                            <td>${hUnd}</td>
+                            <td>${mUnd}</td>
+                        </tr>`;
+                }
+            }
+
+            const singleDtrTemplate = `
+                <div class="dtr-card">
+                    <div class="header">CIVIL SERVICE FORM NO. 48</div>
+                    <div class="title">DAILY TIME RECORD</div>
+                    <div class="name-field">${name}</div>
+                    <div class="label-under">(Name)</div>
+                    <div class="meta-info">
+                        <div>For the month of: <strong>${month}</strong></div>
+                        <div class="meta-row"><span>Official hours for arrival</span><span>Regular days: _______</span></div>
+                        <div class="meta-row"><span>and departure</span><span>Saturdays: _____________</span></div>
+                    </div>
+                    <table class="dtr-table">
+                        <thead>
+                            <tr><th rowspan="2" style="width: 8%;">Day</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">UNDERTIME</th></tr>
+                            <tr><th style="width: 17%;">Arrival</th><th style="width: 17%;">Departure</th><th style="width: 17%;">Arrival</th><th style="width: 17%;">Departure</th><th style="width: 12%;">Hours</th><th style="width: 12%;">Minutes</th></tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <div class="certify-text">I CERTIFY on my honor that the above is a true and correct record of the hours of work performed, record of which was made daily at the time of arrival and departure from the office.</div>
+                    <div class="sig-space"></div><div class="sig-label">Employee's Signature</div>
+                    <div style="font-size: 9px; margin-top: 5px;">Verified as to the prescribed office hours:</div>
+                    <div class="supervisor-name">${supervisor}</div>
+                    <div style="text-align:center; font-size:9px;">${title}</div>
+                </div>
+            `;
+
+            document.getElementById('printContainer').innerHTML = singleDtrTemplate + singleDtrTemplate;
+        }
+
+        window.onload = function() {
+            buildInteractiveGrid();
+            generateDTR();
+        };
+    </script>
+</body>
+</html>
