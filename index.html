@@ -106,6 +106,9 @@
         .btn-primary:hover { background-color: #1557b0; }
         .btn-success { background-color: #34a853; color: white; }
         .btn-success:hover { background-color: #24753a; }
+        .btn-save { background-color: #f9ab00; color: white; }
+        .btn-save:hover { background-color: #d99400; }
+        .btn-save:disabled { background-color: #34a853; cursor: default; }
         
         .raw-toggle {
             margin-top: 20px;
@@ -170,7 +173,7 @@
         
         @media print {
             @page {
-                size: landscape;
+                size: letter portrait;
                 margin: 0.3in;
             }
             .no-print { display: none; }
@@ -180,7 +183,7 @@
                 flex-wrap: nowrap !important;
                 justify-content: center;
                 align-items: flex-start;
-                gap: 20px;
+                gap: 0.2in;
             }
             .dtr-card {
                 width: 3.4in;
@@ -255,8 +258,10 @@
         <div class="action-bar">
             <button class="btn-primary" onclick="generateDTR()">Update & Duplicate Preview</button>
             <button class="btn-success" onclick="window.print()">Print Dual Copies</button>
+            <button class="btn-save" id="saveBtn" onclick="saveData()">Save</button>
             <div class="raw-toggle" onclick="toggleRawSection()">Or use raw text bulk parser</div>
         </div>
+        <div id="saveStatus" style="font-size: 12px; color: #5f6368; margin-top: 6px;"></div>
 
         <!-- Hidden Raw Section Back-up -->
         <div id="rawSection">
@@ -303,11 +308,12 @@
             30: ["07:18", "12:03", "12:24", "18:19", "", ""]
         };
 
-        function buildInteractiveGrid() {
+        function buildInteractiveGrid(rowsData) {
             const tbody = document.getElementById('interactiveBody');
             tbody.innerHTML = "";
+            const source = rowsData || sampleLogs;
             for (let d = 1; d <= 31; d++) {
-                const vals = sampleLogs[d] || ["", "", "", "", "", ""];
+                const vals = source[d] || ["", "", "", "", "", ""];
                 tbody.innerHTML += `
                     <tr id="row-${d}">
                         <td style="text-align:center; font-weight:bold; background:#f8f9fa;">${d}</td>
@@ -325,6 +331,43 @@
         function toggleRawSection() {
             const sec = document.getElementById('rawSection');
             sec.style.display = (sec.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function getSavedData() {
+            try {
+                const raw = localStorage.getItem('dtrFormData');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveData() {
+            const data = {
+                empName: document.getElementById('empName').value,
+                dtrMonth: document.getElementById('dtrMonth').value,
+                supervisorName: document.getElementById('supervisorName').value,
+                supervisorTitle: document.getElementById('supervisorTitle').value,
+                rows: {}
+            };
+            for (let d = 1; d <= 31; d++) {
+                data.rows[d] = [1, 2, 3, 4, 5, 6].map(i => document.getElementById(`p-${d}-${i}`).value);
+            }
+            const status = document.getElementById('saveStatus');
+            const btn = document.getElementById('saveBtn');
+            try {
+                localStorage.setItem('dtrFormData', JSON.stringify(data));
+                const original = btn.textContent;
+                btn.textContent = '✓ Saved';
+                btn.disabled = true;
+                status.textContent = 'Saved on this device. It will reload automatically next time you open this file here.';
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.disabled = false;
+                }, 1500);
+            } catch (e) {
+                status.textContent = 'Could not save on this device: ' + e.message;
+            }
         }
 
         function parseRawInput() {
@@ -413,7 +456,17 @@
         }
 
         window.onload = function() {
-            buildInteractiveGrid();
+            const saved = getSavedData();
+            if (saved) {
+                document.getElementById('empName').value = saved.empName || '';
+                document.getElementById('dtrMonth').value = saved.dtrMonth || '';
+                document.getElementById('supervisorName').value = saved.supervisorName || '';
+                document.getElementById('supervisorTitle').value = saved.supervisorTitle || '';
+                buildInteractiveGrid(saved.rows);
+                document.getElementById('saveStatus').textContent = 'Loaded your previously saved data.';
+            } else {
+                buildInteractiveGrid();
+            }
             generateDTR();
         };
     </script>
